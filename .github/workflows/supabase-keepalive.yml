@@ -36,6 +36,10 @@ jobs:
             ping_count bigint NOT NULL DEFAULT 0
           );
 
+          -- Block PostgREST/anon access; psql uses the postgres role (bypasses RLS).
+          ALTER TABLE "_keepalive" ENABLE ROW LEVEL SECURITY;
+          REVOKE ALL ON TABLE "_keepalive" FROM anon, authenticated;
+
           INSERT INTO "_keepalive" (id, last_ping, ping_count)
           VALUES (1, now(), 1)
           ON CONFLICT (id) DO UPDATE

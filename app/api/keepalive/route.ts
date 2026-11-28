@@ -33,6 +33,14 @@ export async function GET(request: NextRequest) {
       )
     `;
 
+    // Block PostgREST/anon access; Prisma uses a privileged DB role that bypasses RLS.
+    await prisma.$executeRaw`
+      ALTER TABLE "_keepalive" ENABLE ROW LEVEL SECURITY
+    `;
+    await prisma.$executeRaw`
+      REVOKE ALL ON TABLE "_keepalive" FROM anon, authenticated
+    `;
+
     await prisma.$executeRaw`
       INSERT INTO "_keepalive" (id, last_ping, ping_count)
       VALUES (1, now(), 1)
